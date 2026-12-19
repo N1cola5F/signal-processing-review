@@ -2980,7 +2980,7 @@ function getRealFourierData(points) {
 // ASCII cell pass from stackedlol/ascii-sharks, fff1af0a4d1ba6315d02982bd904b83ca016a14e.
 // MIT, copyright (c) 2026 drewdi. See ascii-notice.txt.
 // Standalone JS port of paintGrid, hash3 and AsciiRenderer.drawSharks.
-// The signal rasterizer supplies the cell buffers. Per-cell opacity lets
+// The signal rasterizer supplies the cell buffers and an optional glyph cache. Per-cell opacity lets
 // fine traces move between rows, and one fixed tint replaces species tints.
 const AsciiRenderer = (() => {
 function hash3(x, y, z) {
@@ -3062,10 +3062,11 @@ return class AsciiRenderer {
       const row = (i / cols) | 0;
       const x = col * cw;
       const y = row * ch;
+      const baseline = y + ch / 2 + (ch < 9 ? .5 : 1);
       const key = sharkKey[i];
       const shade = sharkShade[i];
       const dim = 0.7 + 0.3 * sharkDepth[i];
-      ctx.globalAlpha = this.alpha[i];
+      if (!this.atlas) ctx.globalAlpha = this.alpha[i];
       const [tr, tg, tb] = palette.tint;
 
       // Colours re-roll on a staggered clock so the hide shimmers.
@@ -3076,11 +3077,16 @@ return class AsciiRenderer {
         // Soft, anti-aliased silhouette: no block, just a light glyph.
         const set = shade >= 0.5 ? EDGE_HEAVY : EDGE_LIGHT;
         const g = (70 + shade * 80) * dim;
-        ctx.fillStyle =
+        const ink =
           stage === "full" && palette.accents.length && roll < 0.07
             ? palette.accents[key % palette.accents.length]
             : palette.tone(g, tr, tg, tb);
-        ctx.fillText(set[(key >>> 8) % set.length], x + cw / 2, y + ch / 2 + 1);
+        const symbol = set[(key >>> 8) % set.length];
+        if (this.atlas) this.atlas.draw(x,y,symbol,ink,'',this.alpha[i]);
+        else {
+          ctx.fillStyle = ink;
+          ctx.fillText(symbol, x + cw / 2, baseline);
+        }
         continue;
       }
 
@@ -3114,8 +3120,11 @@ return class AsciiRenderer {
       if (stage === "silhouette") level = 150;
       level *= dim;
       // Tinted per species; the classic tint is a cool blue-grey, like a back seen through deep water.
-      ctx.fillStyle = palette.tone(level, tr, tg, tb);
-      ctx.fillRect(x + 1, y + 1, cw - 1, ch - 1);
+      const block = palette.tone(level, tr, tg, tb);
+      if (!this.atlas || stage !== "full") {
+        ctx.fillStyle = block;
+        ctx.fillRect(x + 1, y + 1, cw - 1, ch - 1);
+      }
       if (stage !== "full") continue;
 
       let color;
@@ -3126,41 +3135,92 @@ return class AsciiRenderer {
       else if (palette.accents.length && roll < 0.09) color = palette.accents[key % palette.accents.length];
       else if (roll < 0.13) color = palette.fleck;
       else color = shade > 0.55 ? palette.glyphLit : palette.glyphShadow;
-      ctx.fillStyle = color;
-      ctx.fillText(glyph, x + cw / 2, y + ch / 2 + 1);
+      if (this.atlas) this.atlas.draw(x,y,glyph,color,block,this.alpha[i]);
+      else {
+        ctx.fillStyle = color;
+        ctx.fillText(glyph, x + cw / 2, baseline);
+      }
     }
   }
 };
 })();
 
 // Scan-convert the course's time and frequency data straight into ASCII cells.
-// This does not read back pixels or start a second animation loop.
+// Only individual font tiles are read back, never the displayed canvas.
 const Cell=AsciiRenderer.types;
 function asciiPalette(night){
   const colors=Array.from({length:256},(_,i)=>{
     if(i===12)return night?'#ffc083':'#b7502c';
     const f=i/255;
-    const a=night?[11,37,51]:[20,65,82],b=night?[91,213,190]:[221,236,224];
+    const a=night?[11,37,51]:[57,112,122],b=night?[91,213,190]:[221,236,224];
     return 'rgb('+a.map((x,k)=>Math.round(x+(b[k]-x)*f)).join(',')+')';
   });
   return {
     night,tint:[1,1,1],
-    tone:i=>colors[Math.round(i)],
+    tone:i=>colors[Math.min(255,Math.round(i/4)*4)],
     eye:night?'#281b14':'#fffbec',
-    glyphLit:night?'#92d2cb':'#0a3542',glyphShadow:night?'#b8fff1':'#effaf6',
+    glyphLit:night?'#92d2cb':'#0a3542',glyphShadow:night?'#b8fff1':'#092f3e',
     fleck:night?'#ffe8c3':'#ffffff',accents:night?['#f9b87b','#fcf3cc','#e3f9ff']:['#f2b46e','#ffecd4','#92dfd7'],
-    grid:night?'rgba(112,177,190,.09)':'rgba(49,78,88,.07)'
+    grid:night?'rgba(112,177,190,.052)':'rgba(49,78,88,.038)'
   };
 }
 
+// Cache the small glyphs at device resolution, then send one composited
+// bitmap to the visible canvas instead of thousands of text draws per frame.
+class GlyphAtlas {
+  constructor(ctx,cw,ch,font,cols,rows){
+    const ratio=ctx.getTransform().a;
+    const tw=Math.round(cw*ratio),th=Math.round(ch*ratio);
+    const tile=document.createElement('canvas');
+    tile.width=tw;tile.height=th;
+    const g=tile.getContext('2d',{willReadFrequently:true});
+    g.setTransform(tw/cw,0,0,th/ch,0,0);
+    g.font=font;g.textAlign='center';g.textBaseline='middle';
+    const sheet=document.createElement('canvas');
+    sheet.width=cols*tw;sheet.height=rows*th;
+    sheet.dataset.scopeAtlas='';
+    const surface=sheet.getContext('2d');
+    const bitmap=surface.createImageData(sheet.width,sheet.height);
+    const pixels=bitmap.data,stride=4*sheet.width;
+    const slots=new Map();
+    this.draw=(x,y,glyph,ink,bg,alpha)=>{
+      const key=glyph+ink+bg;
+      let src=slots.get(key);
+      if(!src){
+        g.clearRect(0,0,cw,ch);
+        if(bg){
+          g.fillStyle=bg;g.fillRect(1,1,cw-1,ch-1);
+        }
+        g.fillStyle=ink;
+        g.fillText(glyph,cw/2,ch/2+(ch<9?.5:1));
+        src=g.getImageData(0,0,tw,th).data;
+        slots.set(key,src);
+      }
+      let dst=(y/ch)*th*stride+(x/cw)*tw*4, from=0;
+      for(let v=0;v<th;v++,dst+=stride){
+        for(let j=dst;j<dst+tw*4;j+=4,from+=4){
+          pixels[j]=src[from];pixels[j+1]=src[from+1];pixels[j+2]=src[from+2];
+          pixels[j+3]=src[from+3]*alpha;
+        }
+      }
+    };
+    this.flush=()=>{
+      surface.putImageData(bitmap,0,0);
+      ctx.drawImage(sheet,0,0,cols*cw,rows*ch);
+      pixels.fill(0);
+    };
+  }
+}
 class SignalCells extends AsciiRenderer {
   constructor(c,w,h,banner){
-    const cw=banner?(w<440?5:6):clamp(Math.round(w/165),7,11);
-    const ch=Math.round(cw*1.45);
+    // Keep the glyph centres aligned with the finer raster. The banner
+    // renders at 2x, so a half-pixel column is still a whole device pixel.
+    const cw=banner?(w<440?3.5:4):clamp(Math.round(w/282),4,7);
+    const ch=Math.round(cw*1.4);
     super(c,Math.ceil(w/cw),Math.ceil(h/ch),cw,ch);
     this.banner=banner;
     this.w=w;this.h=h;
-    this.font='600 '+Math.max(6,Math.round(ch*.74))+'px "Scope Mono", monospace';
+    this.font='600 '+Math.max(4.5,Math.round(ch*.84))+'px "Scope Mono", monospace';
   }
   start(p,top=0){
     this.sharkFlag.fill(0);
@@ -3169,6 +3229,7 @@ class SignalCells extends AsciiRenderer {
       this.palette=p.ascii;
       if(!this.banner){
         const g=this.ctx, grid=document.createElement('canvas');
+        this.atlas=new GlyphAtlas(g,this.cw,this.ch,this.font,this.cols,this.rows);
         grid.width=g.canvas.width;grid.height=g.canvas.height;
         const dpr=g.getTransform().a;
         AsciiRenderer.paintGrid(grid.getContext('2d'),this.w,this.h,this.cw,this.ch,dpr,p.ascii.grid);
@@ -3202,7 +3263,7 @@ class SignalCells extends AsciiRenderer {
   }
   trace(left,right,mid,curve,spacing,start,envelope){
     const {cw,ch,banner}=this;
-    const weight=banner?.48:.72;
+    const weight=banner?.56:.75;
     const axis=Math.floor(mid/ch);
     const first=Math.ceil(left/cw-.5),last=Math.floor(right/cw-.5);
     for(let col=first;col<=last;col++){
@@ -3271,6 +3332,7 @@ class SignalCells extends AsciiRenderer {
     c.textAlign='center';
     c.textBaseline='middle';
     this.drawCells(t);
+    if(this.atlas){c.globalAlpha=1;this.atlas.flush()}
     c.restore();
   }
 }
@@ -3446,7 +3508,7 @@ function makeHistory(){
 let historyBank;
 function waterfall(c,w,h,p,t,full,small,cells){
   historyBank ||= makeHistory();
-  const depth=cells?clamp(Math.round(.36*h/(cells.ch*2.35)),5,20):clamp(Math.round(h/(small?25:19)),18,55);
+  const depth=cells?clamp(Math.round(.36*h/(cells.ch*2.35)),5,32):clamp(Math.round(h/(small?25:19)),18,55);
   const top=h*.59;
   const dh=(h*.36)/depth, height=Math.min(164,h*.158);
   const head=t*6.4;
@@ -3682,7 +3744,7 @@ window.mountSignalScope=function(){
     if(active())frame=requestAnimationFrame(tick);
   }
   function fitAll(){
-    back=fit(canvas,Math.min(1.5,2048/Math.max(1,innerWidth)));
+    back=fit(canvas,Math.min(innerWidth<700?2:1.5,2560/Math.max(1,innerWidth)));
     plate=fit(banner,2);
     draw();schedule();
   }
@@ -3744,7 +3806,11 @@ window.mountSignalScope=function(){
     if(showBanner&&plate&&!full&&mode!=='plain')harmonicPlate(plate,colors,.16+t*.054);
   }).observe(banner);
   sync();fitAll();
-  document.fonts?.load('600 12px "Scope Mono"').then(()=>{if(ascii)draw()});
+  document.fonts?.load('600 12px "Scope Mono"').then(()=>{
+    // Discard any glyphs cached from the fallback font on the first frame.
+    if(back)back.cells=null;
+    if(ascii)draw();
+  });
 };
 
 })();</script>
