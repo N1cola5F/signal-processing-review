@@ -20,4 +20,6 @@
 
 点击展开图标可以单独看信号图，按 Esc 或再点一次返回。设置中可以切换频谱、波形或纯纸面。输入答案时自动暂停。
 
+傅里叶旋转圆会逐笔描出两行文字。宽屏放在正文右侧的留白中，窄屏放在章节标题旁。在背景设置里可以关闭「傅里叶描字」。也可以[单独播放动画](https://n1cola5f.github.io/signal-processing-review/epicycles.html)，点击画面或按空格键暂停和继续。
+
 字符绘制沿用 [Character Ocean](https://github.com/jiezi1234/character-ocean) 的上游 [ascii-sharks](https://github.com/stackedlol/ascii-sharks) 的网格与字符着色逻辑，使用 Geist Mono 字体。傅里叶图解改编自 [Jez Swanson 的 Fourier](https://github.com/Jezzamonn/fourier)，频谱计算使用 [Fedor Indutny 的 FFT.js](https://github.com/indutny/fft.js)。许可说明保留在 `index.html` 文件头部。
