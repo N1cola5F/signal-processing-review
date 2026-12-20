@@ -4,9 +4,11 @@
 
 ## 考前怎么用
 
-1. 按剩余时间选择 15、30 或 50 分钟的练习路线。时间为估算值。
-2. 先尝试 TD 和课件习题。遇到卡点，展开对应的知识点和解题步骤，再独立做一遍。
-3. 需要核对题干或图形时，打开内嵌原页。TD4 的优先级仅用于安排练习顺序，不能据此推断考试范围。
+老师说明考试覆盖四次 TD 的知识，形式接近 TD4。答题时要说明判断依据、选择处理工具的原因和结果的物理意义。
+
+1. 先用约 6 分钟读[四步必会知识](https://n1cola5f.github.io/signal-processing-review/#fast-track)。依次练习判断信号、选择变换、判断混叠和根据 ROC 分析稳定性。可切换 13 个图解示例，对照英文答题句。
+2. 再到[分组练习](https://n1cola5f.github.io/signal-processing-review/#fast-practice)选 15、30 或 50 分钟路线。17 组题各列两条必需知识。时长均为估算，速学和补练单独计时。
+3. 回到 [TD4 综合练习](https://n1cola5f.github.io/signal-processing-review/#ex-7)，独立写出三道大题的计算过程与理由。判分只核对填写内容，推理过程和解释需要对照解析自查。
 
 ## 离线使用
 
@@ -20,6 +22,6 @@
 
 点击展开图标可以单独看信号图，按 Esc 或再点一次返回。设置中可以切换频谱、波形或纯纸面。输入答案时自动暂停。
 
-傅里叶旋转圆会逐笔描出两行文字。宽屏放在正文右侧的留白中，窄屏放在章节标题旁。在背景设置里可以关闭「傅里叶描字」。也可以[单独播放动画](https://n1cola5f.github.io/signal-processing-review/epicycles.html)，点击画面或按空格键暂停和继续。
+傅里叶旋转圆会沿手绘涂鸦的轮廓逐笔描出两行文字。宽屏放在正文右侧的留白中，窄屏放在章节标题旁。在背景设置里可以关闭「傅里叶描字」。也可以[单独播放动画](https://n1cola5f.github.io/signal-processing-review/epicycles.html)，点击画面或按空格键暂停和继续。
 
 字符绘制沿用 [Character Ocean](https://github.com/jiezi1234/character-ocean) 的上游 [ascii-sharks](https://github.com/stackedlol/ascii-sharks) 的网格与字符着色逻辑，使用 Geist Mono 字体。傅里叶图解改编自 [Jez Swanson 的 Fourier](https://github.com/Jezzamonn/fourier)，频谱计算使用 [Fedor Indutny 的 FFT.js](https://github.com/indutny/fft.js)。许可说明保留在 `index.html` 文件头部。
