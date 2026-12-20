@@ -6,9 +6,13 @@
 
 老师说明考试覆盖四次 TD 的知识，形式接近 TD4。答题时要说明判断依据、选择处理工具的原因和结果的物理意义。
 
-1. 先用约 6 分钟读[四步必会知识](https://n1cola5f.github.io/signal-processing-review/#fast-track)。依次练习判断信号、选择变换、判断混叠和根据 ROC 分析稳定性。可切换 13 个图解示例，对照英文答题句。
-2. 再到[分组练习](https://n1cola5f.github.io/signal-processing-review/#fast-practice)选 15、30 或 50 分钟路线。17 组题各列两条必需知识。时长均为估算，速学和补练单独计时。
-3. 回到 [TD4 综合练习](https://n1cola5f.github.io/signal-processing-review/#ex-7)，独立写出三道大题的计算过程与理由。判分只核对填写内容，推理过程和解释需要对照解析自查。
+从[最短复习路径](https://n1cola5f.github.io/signal-processing-review/#fast-track)开始，依次学习信号分类、频谱与变换、采样与混叠、收敛域与稳定性。四讲都按以下三步学习，可以分步勾选掌握情况。
+
+1. **学基础**。19 个知识点从符号和定义讲起，用例子和反例说明结论何时成立，配有 13 个图解。
+2. **看解法**。11 个示范带你找出判断题里的限制条件、排除错误选项、分步计算并解释结果。
+3. **独立做**。练习覆盖 TD4 的 30 道客观题、12 个综合题小问，以及从前面 TD 选出的 9 道题。可以写下理由，核对后回到对应的知识点。客观题自动核对答案，推理过程和主观题自行对照评估。
+
+学完后可以用 [TD4 整卷](https://n1cola5f.github.io/signal-processing-review/#ex-7)独立自测，或到[按题型加练](https://n1cola5f.github.io/signal-processing-review/#fast-practice)补弱项。15、30 和 50 分钟只估算额外练习时间。三处进度各自保存。
 
 ## 离线使用
 
