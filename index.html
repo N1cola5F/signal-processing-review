@@ -4139,7 +4139,7 @@ window.mountSignalScope=function(){
   const ink=createEpicycleInk(inkCanvas);
   const wide=matchMedia('(min-width:1360px) and (min-height:540px)');
   let inkOn=stored('ink','1')!=='0',inkVisible=true;
-  let liveField=stored('live-field','0')==='1';
+  let liveField=stored('live-field','1')!=='0';
   const dock=document.createElement('div');dock.id='scope-dock';
   dock.innerHTML=`
     <section class="scope-glass" id="scope-settings-panel" hidden aria-labelledby="scope-title">
