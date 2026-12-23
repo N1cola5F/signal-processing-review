@@ -1,18 +1,24 @@
 # 信号处理导论 · Introduction to Signal Processing
 
-[打开复习空间](https://n1cola5f.github.io/signal-processing-review/) · [直接进入最短复习路径](https://n1cola5f.github.io/signal-processing-review/#fast-track)
+[打开复习空间](https://n1cola5f.github.io/signal-processing-review/) · [正常复习路径](https://n1cola5f.github.io/signal-processing-review/#normal-track) · [最短复习路径](https://n1cola5f.github.io/signal-processing-review/#fast-track) · [勘误栏](https://n1cola5f.github.io/signal-processing-review/#errata)
 
 ## 考前怎么用
 
-老师说明考试覆盖四次 TD 的知识，形式接近 TD4。答题时要说明判断依据、选择处理工具的原因和结果的物理意义。
+老师说明本次期末考试仅考察四次 TD 中出现过的知识点，形式接近 TD4。答题时要说明判断依据、选择处理工具的原因和结果的物理意义。页面提供两条覆盖全部 TD 考点的路线，各自独立保存进度：
 
-从[最短复习路径](https://n1cola5f.github.io/signal-processing-review/#fast-track)开始，依次学习信号分类、频谱与变换、采样与混叠、收敛域与稳定性。四讲都按以下三步学习，可以分步勾选掌握情况。
+### 正常复习路径（9 讲 · 全覆盖）
 
-1. **学基础**。19 个知识点从符号和定义讲起，用例子和反例说明结论何时成立，配有 13 个图解。
+从[正常复习路径](https://n1cola5f.github.io/signal-processing-review/#normal-track)按先修关系系统复习：分类与能量、载波与连续频谱、矩形脉冲与谐波、采集链与量化、抽样与混叠、加窗与离散频谱、拉普拉斯与终值、Z 变换与响应、卷积与数字滤波。每讲按「学基础 → 看解法 → 独立做」推进，包含 33 个概念块、18 道例题与全部 90 个 TD1–4 小问，且支持从原题直接跳回对应基础并一键返回。
+
+### 最短复习路径（4 讲 · 先高频后补漏）
+
+从[最短复习路径](https://n1cola5f.github.io/signal-processing-review/#fast-track)开始，依次学习判信号、选变换、判混叠、看 ROC 四讲：
+
+1. **学基础**。19 个核心知识点从符号和定义讲起，配 13 个图解；每讲下方另附「TD 补漏」自查题（共 14 题），用于定位最短路径未优先覆盖的 TD 考点。
 2. **看解法**。11 个示范带你找出判断题里的限制条件、排除错误选项、分步计算并解释结果。
-3. **独立做**。练习覆盖 TD4 的 30 道客观题、12 个综合题小问，以及从前面 TD 选出的 9 道题。可以写下理由，核对后回到对应的知识点。客观题自动核对答案，推理过程和主观题自行对照评估。
+3. **独立做**。优先练 TD4 的 42 问与 TD1–3 的 9 道高频基础题（共 51 问），可按自查缺口展开「选做 · 补漏原题」补做其余 39 问。客观题自动核对答案，推理过程和主观题自行对照评估。
 
-学完后可以用 [TD4 整卷](https://n1cola5f.github.io/signal-processing-review/#ex-7)独立自测，或到[按题型加练](https://n1cola5f.github.io/signal-processing-review/#fast-practice)补弱项。15、30 和 50 分钟只估算额外练习时间。三处进度各自保存。
+学完后可用 [TD4 整卷](https://n1cola5f.github.io/signal-processing-review/#ex-7)独立自测，或在[按题型加练](https://n1cola5f.github.io/signal-processing-review/#fast-practice)按 15 分钟（5 组）/ 30 分钟（10 组）两档专练 TD 考点。课件独有的 7 组拓展题（波形变换、重极点、蝶形运算等）已移出期末路线，保留在[资料覆盖](https://n1cola5f.github.io/signal-processing-review/#resources)页的「课件选读」入口；原件笔误与判分修订汇总在[勘误栏](https://n1cola5f.github.io/signal-processing-review/#errata)。
 
 ## 离线使用
 
